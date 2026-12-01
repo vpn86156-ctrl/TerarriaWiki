@@ -1177,7 +1177,8 @@ button:disabled {
 [data-theme='dark'] .goal-value strong,
 [data-theme='dark'] .schedule-item strong,
 [data-theme='dark'] .sleep-score-inner strong,
-[data-theme='dark'] .rhythm-times strong {
+[data-theme='dark'] .rhythm-times strong,
+[data-theme='dark'] .analytics-stat strong {
   color: #efecf5;
 }
 
@@ -1214,7 +1215,8 @@ button:disabled {
 [data-theme='dark'] .distribution-label > span,
 [data-theme='dark'] .distribution-label strong,
 [data-theme='dark'] .chart-average strong,
-[data-theme='dark'] .best-weekday strong {
+[data-theme='dark'] .best-weekday strong,
+[data-theme='dark'] .analytics-stat strong small {
   color: #b8b1c3;
 }
 
