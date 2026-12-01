@@ -10,8 +10,16 @@ export interface SleepEntry {
 }
 
 export type SleepEntries = Record<string, SleepEntry>;
-export type AppView = 'overview' | 'calendar' | 'analytics';
+export type AppView = 'overview' | 'calendar' | 'analytics' | 'achievements' | 'settings';
 export type SleepCategory = 'low' | 'seven' | 'eight' | 'nine';
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+export interface SleepSettings {
+  targetBedTime: string;
+  targetWakeTime: string;
+  theme: ThemePreference;
+  reduceMotion: boolean;
+}
 
 export interface ModalState {
   date: string;

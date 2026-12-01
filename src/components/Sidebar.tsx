@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, ChevronRight, LayoutDashboard, LockKeyhole, MoonStar, Settings2 } from 'lucide-react';
+import { BarChart3, CalendarDays, ChevronRight, LayoutDashboard, LockKeyhole, MoonStar, Settings2, Trophy } from 'lucide-react';
 import type { AppView, SleepEntries } from '../types';
 import { average, formatDuration, getLastDays, toDateKey } from '../utils/date';
 
@@ -14,6 +14,8 @@ const navigation: Array<{ id: AppView; label: string; icon: typeof LayoutDashboa
   { id: 'overview', label: 'Главная', icon: LayoutDashboard },
   { id: 'calendar', label: 'Календарь', icon: CalendarDays },
   { id: 'analytics', label: 'Статистика', icon: BarChart3 },
+  { id: 'achievements', label: 'Достижения', icon: Trophy },
+  { id: 'settings', label: 'Настройки', icon: Settings2 },
 ];
 
 export function Sidebar({ activeView, onViewChange, entries, goal, onGoalClick }: SidebarProps) {

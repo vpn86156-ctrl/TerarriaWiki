@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { BedDouble, CalendarCheck2, Clock3, Lightbulb, MoonStar, Plus, Sunrise, Target } from 'lucide-react';
+import { BedDouble, CalendarCheck2, Clock3, Flame, Lightbulb, MoonStar, Plus, Sunrise, Target } from 'lucide-react';
 import type { SleepCategory, SleepEntries, SleepEntry } from '../types';
 import {
+  addDays,
   average,
   categoryLabels,
   formatDuration,
@@ -44,6 +45,14 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
   const inGoal = recorded.filter((item) => item.entry!.minutes >= goal).length;
   const goalPercentage = recorded.length ? Math.round((inGoal / recorded.length) * 100) : 0;
   const best = values.length ? Math.max(...values) : 0;
+  let currentStreak = 0;
+  let longestStreak = 0;
+  let previousDate: Date | undefined;
+  recorded.forEach((item) => {
+    currentStreak = previousDate && toDateKey(addDays(previousDate, 1)) === item.key ? currentStreak + 1 : 1;
+    longestStreak = Math.max(longestStreak, currentStreak);
+    previousDate = item.date;
+  });
 
   const chartPoints = recorded.map((item) => {
     const index = data.findIndex((point) => point.key === item.key);
@@ -71,6 +80,14 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
     }, {} as Record<string, number>)
     : {};
   const topQuality = Object.entries(favoriteQuality).sort((a, b) => b[1] - a[1])[0]?.[0] as SleepEntry['quality'] | undefined;
+  const weekdayOrder = [1, 2, 3, 4, 5, 6, 0];
+  const weekdayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  const weekdayStats = weekdayOrder.map((day, index) => {
+    const nights = recorded.filter((item) => item.date.getDay() === day);
+    return { label: weekdayNames[index], value: average(nights.map((item) => item.entry!.minutes)), count: nights.length, weekend: day === 0 || day === 6 };
+  });
+  const weekdayMaximum = Math.max(goal, ...weekdayStats.map((item) => item.value));
+  const bestWeekday = weekdayStats.reduce((result, item) => item.value > result.value ? item : result, weekdayStats[0]);
 
   return (
     <div className="analytics-view">
@@ -87,6 +104,7 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
         <article className="card analytics-stat"><span className="stat-icon lavender"><Clock3 size={20} /></span><div><span>Средняя длительность</span><strong>{averageSleep ? formatDuration(averageSleep) : '—'}</strong></div></article>
         <article className="card analytics-stat"><span className="stat-icon mint"><Target size={20} /></span><div><span>Ночей в цели</span><strong>{goalPercentage}%</strong></div></article>
         <article className="card analytics-stat"><span className="stat-icon peach"><MoonStar size={20} /></span><div><span>Самая долгая ночь</span><strong>{best ? formatDuration(best) : '—'}</strong></div></article>
+        <article className="card analytics-stat"><span className="stat-icon streak"><Flame size={20} /></span><div><span>Лучшая серия записей</span><strong>{longestStreak}<small> ночей</small></strong></div></article>
       </div>
 
       <section className="card analytics-chart-card">
@@ -161,6 +179,29 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
           </div>
         </section>
       </div>
+
+      <section className="card weekday-card">
+        <div className="analytics-card-header">
+          <div><span className="section-eyebrow">Сравнение дней</span><h2>Средний сон по дням недели</h2></div>
+          <span className="best-weekday">Лучше всего: <strong>{bestWeekday.label} · {bestWeekday.value ? formatDuration(bestWeekday.value) : '—'}</strong></span>
+        </div>
+        <div className="weekday-bars">
+          {weekdayStats.map((item) => (
+            <div className={`weekday-bar-item ${item.weekend ? 'weekend' : ''}`} key={item.label}>
+              <span className="weekday-bar-value">{item.value ? formatDuration(item.value) : '—'}</span>
+              <div className="weekday-bar-track">
+                <span
+                  className="weekday-bar-fill"
+                  style={{ height: `${item.value ? Math.max(4, (item.value / weekdayMaximum) * 100) : 0}%` }}
+                  title={`${item.label}: ${item.count} записей`}
+                />
+              </div>
+              <span className="weekday-bar-label">{item.label}</span>
+              <small>{item.count} записей</small>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

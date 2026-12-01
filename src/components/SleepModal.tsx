@@ -15,6 +15,8 @@ import {
 interface SleepModalProps {
   date: string;
   entry?: SleepEntry;
+  defaultBedTime: string;
+  defaultWakeTime: string;
   onClose: () => void;
   onSave: (entry: SleepEntry, originalDate: string) => void;
   onDelete: (date: string) => void;
@@ -33,11 +35,11 @@ function wakeTimeFrom(bedTime: string, duration: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-export function SleepModal({ date, entry, onClose, onSave, onDelete }: SleepModalProps) {
+export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClose, onSave, onDelete }: SleepModalProps) {
   const [selectedDate, setSelectedDate] = useState(date);
   const [minutes, setMinutes] = useState(entry?.minutes ?? 480);
-  const [bedTime, setBedTime] = useState(entry?.bedTime ?? '23:00');
-  const [wakeTime, setWakeTime] = useState(entry?.wakeTime ?? '07:00');
+  const [bedTime, setBedTime] = useState(entry?.bedTime ?? defaultBedTime);
+  const [wakeTime, setWakeTime] = useState(entry?.wakeTime ?? defaultWakeTime);
   const [quality, setQuality] = useState<SleepQuality>(entry?.quality ?? 'good');
   const [note, setNote] = useState(entry?.note ?? '');
   const today = toDateKey(new Date());
