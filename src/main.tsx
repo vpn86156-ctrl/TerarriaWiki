@@ -8,6 +8,7 @@ import './simplification.css';
 import './color-scale.css';
 import './pwa.css';
 import './quality-controls.css';
+import './glass.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
