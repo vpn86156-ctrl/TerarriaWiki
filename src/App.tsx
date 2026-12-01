@@ -97,6 +97,11 @@ export default function App() {
     setSleepModal({ date: date > todayKey ? todayKey : date, isOpen: true });
   };
 
+  const openCalendarDate = (date: string) => {
+    setSelectedDate(date);
+    openSleepModal(date);
+  };
+
   const changeView = (view: AppView) => {
     setActiveView(view);
     setMobileMoreOpen(false);
@@ -180,7 +185,7 @@ export default function App() {
                 <BarChart3 size={20} /><span>Посмотреть статистику</span><ChevronRight size={19} />
               </button>
               <div className="overview-grid">
-                <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} />
+                <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} onOpenDate={openCalendarDate} />
                 <div className="overview-side">
                   <DayDetails date={selectedDate} entry={entries[selectedDate]} goal={goal} onAdd={() => openSleepModal(selectedDate)} />
                   <WeeklyChart entries={entries} goal={goal} onOpenAnalytics={() => changeView('analytics')} />
@@ -191,7 +196,7 @@ export default function App() {
 
           {activeView === 'calendar' && (
             <div className="focused-calendar-grid">
-              <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} />
+              <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} onOpenDate={openCalendarDate} />
               <DayDetails date={selectedDate} entry={entries[selectedDate]} goal={goal} onAdd={() => openSleepModal(selectedDate)} />
             </div>
           )}

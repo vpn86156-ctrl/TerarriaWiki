@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { SleepEntries } from '../types';
+import { QualityIndicator } from './QualityIndicator';
 import { SLEEP_COLOR_SCALE, getSleepColor } from '../utils/sleepColor';
 import {
   formatDuration,
@@ -9,6 +10,7 @@ import {
   getCalendarDays,
   getSleepCategory,
   isSameMonth,
+  qualityLabels,
   toDateKey,
 } from '../utils/date';
 
@@ -18,6 +20,7 @@ interface SleepCalendarProps {
   selectedDate: string;
   onMonthChange: (month: Date) => void;
   onSelectDate: (date: string) => void;
+  onOpenDate: (date: string) => void;
 }
 
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -28,6 +31,7 @@ export function SleepCalendar({
   selectedDate,
   onMonthChange,
   onSelectDate,
+  onOpenDate,
 }: SleepCalendarProps) {
   const today = new Date();
   const todayKey = toDateKey(today);
@@ -44,6 +48,7 @@ export function SleepCalendar({
     if (!isSameMonth(date, month)) {
       onMonthChange(new Date(date.getFullYear(), date.getMonth(), 1, 12));
     }
+    onOpenDate(key);
   };
 
   return (
@@ -109,12 +114,13 @@ export function SleepCalendar({
               onClick={() => selectDay(date)}
               disabled={isFuture}
               aria-pressed={key === selectedDate}
-              aria-label={`${formatFullDate(date)}${entry ? `, сон ${formatDuration(entry.minutes, true)}` : ', нет записи'}`}
+              aria-label={`${formatFullDate(date)}${entry ? `, сон ${formatDuration(entry.minutes, true)}, самочувствие ${qualityLabels[entry.quality]}. Нажмите, чтобы изменить` : ', нет записи. Нажмите, чтобы добавить сон'}`}
             >
               <span className="day-number">
                 {date.getDate()}
                 {key === todayKey && <span className="today-dot" aria-label="Сегодня" />}
               </span>
+              {entry && <QualityIndicator quality={entry.quality} size={13} />}
               {entry ? (
                 <span className="sleep-value">{formatDuration(entry.minutes)}</span>
               ) : !isFuture ? (
@@ -131,7 +137,7 @@ export function SleepCalendar({
           <div className="spectrum-bar" style={{ background: SLEEP_COLOR_SCALE }} />
           <div className="spectrum-labels"><span>0 ч</span><span>6 ч</span><span>7 ч</span><span>8 ч</span><span>9 ч</span><span>10+ ч</span></div>
         </div>
-        <span className="calendar-hint">Выберите день, чтобы увидеть детали</span>
+        <span className="calendar-hint">Нажмите на день, чтобы добавить или изменить сон</span>
       </div>
     </section>
   );

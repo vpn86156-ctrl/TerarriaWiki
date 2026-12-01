@@ -7,6 +7,7 @@ import './enhancements.css';
 import './simplification.css';
 import './color-scale.css';
 import './pwa.css';
+import './quality-controls.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

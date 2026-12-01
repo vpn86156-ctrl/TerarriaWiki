@@ -1,0 +1,165 @@
+/* Visible sleep-quality indicators */
+.quality-indicator {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--quality-color);
+  pointer-events: none;
+}
+
+.quality-indicator.with-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.quality-indicator-poor { --quality-color: #8e1f31; }
+.quality-indicator-okay { --quality-color: #d3a400; }
+.quality-indicator-good { --quality-color: #269956; }
+.quality-indicator-great { --quality-color: #fff; }
+
+.day-cell .quality-indicator {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: 0 2px 5px rgba(22, 14, 35, 0.13);
+}
+
+.day-cell .quality-indicator-poor {
+  --quality-color: #8e1f31;
+  background: rgba(255, 244, 246, 0.94);
+}
+
+.day-cell .quality-indicator-okay {
+  --quality-color: #ffdb4d;
+  background: rgba(53, 39, 3, 0.32);
+  filter: drop-shadow(0 0 3px rgba(255, 209, 54, 0.25));
+}
+
+.day-cell .quality-indicator-good {
+  --quality-color: #71f5a5;
+  background: rgba(4, 49, 24, 0.28);
+}
+
+.day-cell .quality-indicator-great {
+  --quality-color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.day-cell .quality-indicator-great svg,
+.quality-indicator-great svg {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 7px rgba(255, 255, 255, 0.55));
+}
+
+.details-quality {
+  min-height: 27px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.details-quality.quality-indicator-poor {
+  color: #8e1f31;
+  background: #f8e6ea;
+}
+
+.details-quality.quality-indicator-okay {
+  color: #9b7500;
+  background: #fff3cc;
+}
+
+.details-quality.quality-indicator-okay svg {
+  color: #d3a400;
+}
+
+.details-quality.quality-indicator-good {
+  color: #258a4e;
+  background: #e3f5e8;
+}
+
+.details-quality.quality-indicator-good svg {
+  color: #269956;
+}
+
+.details-quality.quality-indicator-great {
+  color: #fff;
+  background: #493a70;
+  box-shadow: 0 0 12px rgba(111, 87, 178, 0.2);
+}
+
+.quality-option-poor .modal-quality-icon { color: #8e1f31; }
+.quality-option-okay .modal-quality-icon { color: #d3a400; }
+.quality-option-good .modal-quality-icon { color: #269956; }
+.quality-option-great .modal-quality-icon { color: #8069c5; }
+
+:root .quality-option-poor.selected {
+  color: #8e1f31;
+  background: #f9e8ec;
+  border-color: #d9a9b3;
+}
+
+:root .quality-option-okay.selected {
+  color: #8c6a00;
+  background: #fff4d1;
+  border-color: #e1c66d;
+}
+
+:root .quality-option-good.selected {
+  color: #247f49;
+  background: #e5f6e9;
+  border-color: #9fd1ad;
+}
+
+:root .quality-option-great.selected {
+  color: #fff;
+  background: #44365f;
+  border-color: #766198;
+  box-shadow: 0 4px 14px rgba(65, 45, 105, 0.18);
+}
+
+:root .quality-option-great.selected .modal-quality-icon {
+  color: #fff;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
+}
+
+@media (max-width: 620px) {
+  .day-cell .quality-indicator {
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+
+  .day-cell .quality-indicator svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .details-quality {
+    min-height: 30px;
+    padding-inline: 10px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .day-cell .quality-indicator {
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .day-cell .quality-indicator svg {
+    width: 11px;
+    height: 11px;
+  }
+}

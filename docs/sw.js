@@ -1,9 +1,9 @@
-const CACHE_NAME = 'noch-7bff154b7076';
+const CACHE_NAME = 'noch-7fde9712321d';
 const BASE = '/TerarriaWiki/';
 const PRECACHE_ASSETS = [
   "/TerarriaWiki/",
-  "/TerarriaWiki/assets/index-Db2gbY-B.css",
-  "/TerarriaWiki/assets/index-Dlyi2q7P.js",
+  "/TerarriaWiki/assets/index-DFCSmZIx.js",
+  "/TerarriaWiki/assets/index-DOe70boJ.css",
   "/TerarriaWiki/assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2",
   "/TerarriaWiki/assets/manrope-greek-wght-normal-DL7QRZyv.woff2",
   "/TerarriaWiki/assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2",

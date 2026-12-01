@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react';
 import { BedDouble, MoonStar, Pencil, Plus, Sunrise } from 'lucide-react';
 import type { SleepEntry } from '../types';
+import { QualityIndicator } from './QualityIndicator';
 import { getSleepColor } from '../utils/sleepColor';
 import {
   formatDuration,
   formatFullDate,
   fromDateKey,
-  qualityLabels,
 } from '../utils/date';
 
 interface DayDetailsProps {
@@ -28,7 +28,7 @@ export function DayDetails({ date, entry, goal, onAdd }: DayDetailsProps) {
           <span className="section-eyebrow">Выбранный день</span>
           <h2>{formatFullDate(fromDateKey(date))}</h2>
         </div>
-        {entry && <span className={`quality-badge quality-${entry.quality}`}>{qualityLabels[entry.quality]}</span>}
+        {entry && <QualityIndicator quality={entry.quality} showLabel size={15} className="quality-badge details-quality" />}
       </div>
 
       {entry ? (

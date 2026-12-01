@@ -160,11 +160,11 @@ export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClo
                   <button
                     key={value}
                     type="button"
-                    className={`quality-option ${quality === value ? 'selected' : ''}`}
+                    className={`quality-option quality-option-${value} ${quality === value ? 'selected' : ''}`}
                     onClick={() => setQuality(value)}
                     aria-pressed={quality === value}
                   >
-                    <Icon size={21} />
+                    <Icon className="modal-quality-icon" size={22} />
                     <span>{qualityLabels[value]}</span>
                   </button>
                 ))}
