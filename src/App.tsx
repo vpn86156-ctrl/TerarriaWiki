@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, CalendarDays, CheckCircle2, LayoutDashboard, MoonStar, Plus, Settings2, Trophy } from 'lucide-react';
+import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, LayoutDashboard, Menu, MoonStar, Plus, Settings2, Trophy, X } from 'lucide-react';
 import { Achievements } from './components/Achievements';
 import { Analytics } from './components/Analytics';
 import { DayDetails } from './components/DayDetails';
@@ -24,12 +24,13 @@ const defaultSettings: SleepSettings = {
   reduceMotion: false,
 };
 
-const mobileNavigation: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
+type MobileNavigationId = AppView | 'more';
+
+const mobileNavigation: Array<{ id: MobileNavigationId; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Главная', icon: LayoutDashboard },
   { id: 'calendar', label: 'Календарь', icon: CalendarDays },
-  { id: 'analytics', label: 'Статистика', icon: BarChart3 },
   { id: 'achievements', label: 'Награды', icon: Trophy },
-  { id: 'settings', label: 'Настройки', icon: Settings2 },
+  { id: 'more', label: 'Ещё', icon: Menu },
 ];
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
   const [month, setMonth] = useState(currentMonth);
   const [selectedDate, setSelectedDate] = useState(todayKey);
   const [sleepModal, setSleepModal] = useState<ModalState>({ date: todayKey, isOpen: false });
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [toast, setToast] = useState('');
 
   useButtonAnimations();
@@ -67,6 +69,19 @@ export default function App() {
     document.documentElement.dataset.reduceMotion = String(settings.reduceMotion);
   }, [settings.reduceMotion]);
 
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMoreOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.body.classList.add('sheet-open');
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.body.classList.remove('sheet-open');
+    };
+  }, [mobileMoreOpen]);
+
   const closeSleepModal = useCallback(() => {
     setSleepModal((current) => ({ ...current, isOpen: false }));
   }, []);
@@ -77,6 +92,7 @@ export default function App() {
 
   const changeView = (view: AppView) => {
     setActiveView(view);
+    setMobileMoreOpen(false);
     window.scrollTo({ top: 0, behavior: settings.reduceMotion ? 'auto' : 'smooth' });
   };
 
@@ -126,7 +142,7 @@ export default function App() {
       <main className="main-content">
         <div className="mobile-topbar">
           <button className="mobile-brand" type="button" onClick={() => changeView('overview')}><MoonStar size={21} fill="currentColor" /><strong>ночь<span>.</span></strong></button>
-          <button className="icon-button" type="button" onClick={() => changeView('settings')} aria-label="Открыть настройки"><Settings2 size={20} /></button>
+          <span className="mobile-diary-label">Личный дневник</span>
         </div>
 
         <header className="main-header">
@@ -145,6 +161,9 @@ export default function App() {
             <>
               <div className="section-context"><span>{formatMonth(month)}</span><span>{Object.keys(entries).length} записей в дневнике</span></div>
               <StatsCards entries={entries} month={month} goal={goal} />
+              <button className="mobile-stats-link" type="button" onClick={() => changeView('analytics')}>
+                <BarChart3 size={20} /><span>Посмотреть статистику</span><ChevronRight size={19} />
+              </button>
               <div className="overview-grid">
                 <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} />
                 <div className="overview-side">
@@ -182,10 +201,34 @@ export default function App() {
       </main>
 
       <nav className="mobile-nav" aria-label="Мобильная навигация">
-        {mobileNavigation.map(({ id, label, icon: Icon }) => (
-          <button type="button" key={id} className={activeView === id ? 'active' : ''} onClick={() => changeView(id)}><Icon size={20} /><span>{label}</span></button>
-        ))}
+        {mobileNavigation.map(({ id, label, icon: Icon }) => {
+          const isMoreActive = id === 'more' && (activeView === 'analytics' || activeView === 'settings');
+          return (
+            <button
+              type="button"
+              key={id}
+              className={activeView === id || isMoreActive ? 'active' : ''}
+              onClick={() => id === 'more' ? setMobileMoreOpen(true) : changeView(id)}
+              aria-expanded={id === 'more' ? mobileMoreOpen : undefined}
+            ><Icon size={21} /><span>{label}</span></button>
+          );
+        })}
       </nav>
+
+      {mobileMoreOpen && (
+        <div className="mobile-more-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setMobileMoreOpen(false)}>
+          <section className="mobile-more-sheet" role="dialog" aria-modal="true" aria-labelledby="mobile-more-title">
+            <div className="mobile-sheet-handle" />
+            <div className="mobile-sheet-heading"><h2 id="mobile-more-title">Выберите раздел</h2><button className="icon-button" type="button" onClick={() => setMobileMoreOpen(false)} aria-label="Закрыть"><X size={21} /></button></div>
+            <button className="mobile-more-item" type="button" onClick={() => changeView('analytics')}>
+              <span className="mobile-more-icon"><BarChart3 size={24} /></span><span><strong>Статистика сна</strong><small>Графики, серии и дни недели</small></span><ChevronRight size={21} />
+            </button>
+            <button className="mobile-more-item" type="button" onClick={() => changeView('settings')}>
+              <span className="mobile-more-icon"><Settings2 size={24} /></span><span><strong>Настройки</strong><small>Цель, тема и резервные копии</small></span><ChevronRight size={21} />
+            </button>
+          </section>
+        </div>
+      )}
 
       {sleepModal.isOpen && (
         <SleepModal
