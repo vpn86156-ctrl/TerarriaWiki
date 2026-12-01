@@ -1,0 +1,191 @@
+import { useEffect, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
+import { BedDouble, Frown, Meh, Minus, MoonStar, Plus, Smile, Sparkles, Sunrise, Trash2, X } from 'lucide-react';
+import type { SleepEntry, SleepQuality } from '../types';
+import {
+  categoryLabels,
+  formatDurationLong,
+  formatFullDate,
+  fromDateKey,
+  getSleepCategory,
+  qualityLabels,
+  toDateKey,
+} from '../utils/date';
+
+interface SleepModalProps {
+  date: string;
+  entry?: SleepEntry;
+  onClose: () => void;
+  onSave: (entry: SleepEntry, originalDate: string) => void;
+  onDelete: (date: string) => void;
+}
+
+const qualities: Array<{ value: SleepQuality; icon: typeof Smile }> = [
+  { value: 'poor', icon: Frown },
+  { value: 'okay', icon: Meh },
+  { value: 'good', icon: Smile },
+  { value: 'great', icon: Sparkles },
+];
+
+function wakeTimeFrom(bedTime: string, duration: number): string {
+  const [hours, minutes] = bedTime.split(':').map(Number);
+  const total = (hours * 60 + minutes + duration) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+export function SleepModal({ date, entry, onClose, onSave, onDelete }: SleepModalProps) {
+  const [selectedDate, setSelectedDate] = useState(date);
+  const [minutes, setMinutes] = useState(entry?.minutes ?? 480);
+  const [bedTime, setBedTime] = useState(entry?.bedTime ?? '23:00');
+  const [wakeTime, setWakeTime] = useState(entry?.wakeTime ?? '07:00');
+  const [quality, setQuality] = useState<SleepQuality>(entry?.quality ?? 'good');
+  const [note, setNote] = useState(entry?.note ?? '');
+  const today = toDateKey(new Date());
+  const isFuture = selectedDate > today;
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.classList.add('modal-open');
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.classList.remove('modal-open');
+    };
+  }, [onClose]);
+
+  const updateDuration = (value: number) => {
+    const next = Math.max(0, Math.min(900, value));
+    setMinutes(next);
+    if (bedTime) setWakeTime(wakeTimeFrom(bedTime, next));
+  };
+
+  const adjustDuration = (amount: number) => {
+    updateDuration(minutes + amount);
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (isFuture || !selectedDate) return;
+    onSave({ date: selectedDate, minutes, bedTime, wakeTime, quality, note: note.trim() }, date);
+  };
+
+  return (
+    <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="modal sleep-modal" role="dialog" aria-modal="true" aria-labelledby="sleep-modal-title">
+        <div className="modal-header">
+          <div className="modal-title-wrap">
+            <span className="modal-icon"><MoonStar size={22} /></span>
+            <div>
+              <h2 id="sleep-modal-title">{entry ? 'Запись сна' : 'Добавить сон'}</h2>
+              <p>{selectedDate ? formatFullDate(fromDateKey(selectedDate)) : 'Выберите дату ночи'}</p>
+            </div>
+          </div>
+          <button className="icon-button" type="button" onClick={onClose} aria-label="Закрыть"><X size={20} /></button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="modal-body">
+            <label className="field-label" htmlFor="sleep-date">Дата ночи</label>
+            <input
+              className="text-input date-input"
+              id="sleep-date"
+              type="date"
+              value={selectedDate}
+              max={today}
+              onChange={(event) => setSelectedDate(event.target.value)}
+              required
+            />
+            {isFuture && <p className="field-error">Записать сон для будущей ночи пока нельзя.</p>}
+
+            <div className={`duration-picker duration-${getSleepCategory(minutes)}`}>
+              <span className="field-label">Сколько вы спали?</span>
+              <div className="duration-stepper">
+                <button type="button" className="duration-button" onClick={() => adjustDuration(-15)} aria-label="Уменьшить на 15 минут"><Minus size={20} /></button>
+                <div className="duration-display">
+                  <strong>{formatDurationLong(minutes)}</strong>
+                  <span>{categoryLabels[getSleepCategory(minutes)]}</span>
+                </div>
+                <button type="button" className="duration-button" onClick={() => adjustDuration(15)} aria-label="Увеличить на 15 минут"><Plus size={20} /></button>
+              </div>
+              <input
+                className="duration-range"
+                type="range"
+                min="0"
+                max="900"
+                step="5"
+                value={minutes}
+                onChange={(event) => updateDuration(Number(event.target.value))}
+                style={{ '--range-progress': `${(minutes / 900) * 100}%` } as CSSProperties}
+                aria-label="Длительность сна в минутах"
+              />
+              <div className="range-labels"><span>0 ч</span><span>6 ч</span><span>9 ч</span><span>15 ч</span></div>
+            </div>
+
+            <div className="time-fields">
+              <label className="time-field">
+                <span className="field-label"><BedDouble size={16} /> Время отбоя</span>
+                <input
+                  className="text-input"
+                  type="time"
+                  value={bedTime}
+                  onChange={(event) => {
+                    setBedTime(event.target.value);
+                    if (event.target.value) setWakeTime(wakeTimeFrom(event.target.value, minutes));
+                  }}
+                  required
+                />
+              </label>
+              <label className="time-field">
+                <span className="field-label"><Sunrise size={16} /> Подъём</span>
+                <input className="text-input" type="time" value={wakeTime} onChange={(event) => setWakeTime(event.target.value)} required />
+              </label>
+            </div>
+
+            <fieldset className="quality-fieldset">
+              <legend className="field-label">Как вы себя чувствуете?</legend>
+              <div className="quality-options">
+                {qualities.map(({ value, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`quality-option ${quality === value ? 'selected' : ''}`}
+                    onClick={() => setQuality(value)}
+                    aria-pressed={quality === value}
+                  >
+                    <Icon size={21} />
+                    <span>{qualityLabels[value]}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="note-field">
+              <span className="field-label">Заметка <span className="optional-label">необязательно</span></span>
+              <textarea
+                className="text-input"
+                value={note}
+                maxLength={180}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder="Что повлияло на ваш сон?"
+                rows={3}
+              />
+              <span className="character-count">{note.length}/180</span>
+            </label>
+          </div>
+
+          <div className="modal-footer">
+            <div>
+              {entry && <button className="delete-button" type="button" onClick={() => onDelete(date)}><Trash2 size={16} /> Удалить</button>}
+            </div>
+            <div className="modal-actions">
+              <button className="secondary-button" type="button" onClick={onClose}>Отмена</button>
+              <button className="primary-button" type="submit" disabled={isFuture || !selectedDate}>Сохранить</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
