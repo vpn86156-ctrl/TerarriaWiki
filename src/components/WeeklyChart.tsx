@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { ArrowUpRight, MoonStar } from 'lucide-react';
 import type { SleepEntries } from '../types';
 import { formatDuration, getLastDays, getSleepCategory, toDateKey } from '../utils/date';
+import { getSleepColor } from '../utils/sleepColor';
 
 interface WeeklyChartProps {
   entries: SleepEntries;
@@ -25,6 +26,7 @@ export function WeeklyChart({ entries, goal, onOpenAnalytics }: WeeklyChartProps
         {days.map((day) => {
           const key = toDateKey(day);
           const entry = entries[key];
+          const color = entry ? getSleepColor(entry.minutes) : null;
           const height = entry ? Math.max(8, (entry.minutes / maximum) * 100) : 2;
           const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' }).format(day).replace('.', '');
           return (
@@ -33,7 +35,11 @@ export function WeeklyChart({ entries, goal, onOpenAnalytics }: WeeklyChartProps
                 {entry ? (
                   <div
                     className={`week-bar bar-${getSleepCategory(entry.minutes)}`}
-                    style={{ height: `${height}%` }}
+                    style={{
+                      height: `${height}%`,
+                      '--bar-color': color?.background,
+                      '--bar-text': color?.text,
+                    } as CSSProperties}
                     title={`${formatDuration(entry.minutes, true)}`}
                   ><span>{Math.floor(entry.minutes / 60)}</span></div>
                 ) : <div className="week-bar bar-empty" style={{ height: `${height}%` }}><MoonStar size={10} /></div>}

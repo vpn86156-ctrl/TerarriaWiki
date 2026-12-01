@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { BedDouble, CalendarCheck2, Clock3, Flame, Lightbulb, MoonStar, Plus, Sunrise, Target } from 'lucide-react';
 import type { SleepCategory, SleepEntries, SleepEntry } from '../types';
 import {
@@ -12,6 +13,7 @@ import {
   qualityLabels,
   toDateKey,
 } from '../utils/date';
+import { getSleepColor } from '../utils/sleepColor';
 
 interface AnalyticsProps {
   entries: SleepEntries;
@@ -130,7 +132,14 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
               {areaPath && <path d={areaPath} fill="url(#sleepArea)" />}
               <path d={linePath} className="chart-line" />
               {chartPoints.map((point) => (
-                <circle key={point.key} cx={point.x} cy={point.y} r={range === 7 ? 5 : range === 30 ? 3.5 : 2.5} className="chart-point">
+                <circle
+                  key={point.key}
+                  cx={point.x}
+                  cy={point.y}
+                  r={range === 7 ? 5 : range === 30 ? 3.5 : 2.5}
+                  className="chart-point"
+                  style={{ '--point-color': getSleepColor(point.entry!.minutes).background } as CSSProperties}
+                >
                   <title>{formatShortDate(point.date)} — {formatDuration(point.entry!.minutes, true)}</title>
                 </circle>
               ))}
@@ -155,7 +164,13 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
               return (
                 <div className="distribution-row" key={category}>
                   <div className="distribution-label"><span><i className={`legend-dot legend-${category}`} />{categoryLabels[category]}</span><strong>{count} <small>ночей</small></strong></div>
-                  <div className="distribution-track"><span className={`distribution-fill fill-${category}`} style={{ width: `${percent}%` }} /></div>
+                  <div className="distribution-track"><span
+                    className={`distribution-fill fill-${category}`}
+                    style={{
+                      width: `${percent}%`,
+                      background: getSleepColor({ low: 330, seven: 435, eight: 495, nine: 570 }[category]).background,
+                    }}
+                  /></div>
                   <span className="distribution-percent">{percent}%</span>
                 </div>
               );
@@ -192,7 +207,10 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
               <div className="weekday-bar-track">
                 <span
                   className="weekday-bar-fill"
-                  style={{ height: `${item.value ? Math.max(4, (item.value / weekdayMaximum) * 100) : 0}%` }}
+                  style={{
+                    height: `${item.value ? Math.max(4, (item.value / weekdayMaximum) * 100) : 0}%`,
+                    background: item.value ? getSleepColor(item.value).background : undefined,
+                  }}
                   title={`${item.label}: ${item.count} записей`}
                 />
               </div>

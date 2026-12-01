@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, LayoutDashboard, Menu, MoonStar, Plus, Settings2, Trophy, X } from 'lucide-react';
+import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, Download, LayoutDashboard, Menu, MoonStar, Plus, Settings2, Trophy, X } from 'lucide-react';
 import { Achievements } from './components/Achievements';
 import { Analytics } from './components/Analytics';
 import { DayDetails } from './components/DayDetails';
+import { InstallHelpModal } from './components/InstallHelpModal';
 import { SettingsView } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
 import { SleepCalendar } from './components/SleepCalendar';
@@ -11,6 +12,7 @@ import { StatsCards } from './components/StatsCards';
 import { WeeklyChart } from './components/WeeklyChart';
 import { createDemoEntries } from './data';
 import { useButtonAnimations } from './hooks/useButtonAnimations';
+import { useInstallApp } from './hooks/useInstallApp';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import type { AppView, ModalState, SleepEntries, SleepEntry, SleepSettings } from './types';
 import { formatFullDate, formatMonth, fromDateKey, getGreeting, toDateKey } from './utils/date';
@@ -40,11 +42,16 @@ export default function App() {
   const [activeView, setActiveView] = useState<AppView>('overview');
   const [month, setMonth] = useState(currentMonth);
   const [selectedDate, setSelectedDate] = useState(todayKey);
-  const [sleepModal, setSleepModal] = useState<ModalState>({ date: todayKey, isOpen: false });
+  const [sleepModal, setSleepModal] = useState<ModalState>({
+    date: todayKey,
+    isOpen: new URLSearchParams(window.location.search).get('action') === 'add',
+  });
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [toast, setToast] = useState('');
 
   useButtonAnimations();
+  const { isInstalled, isIos, requestInstall } = useInstallApp();
 
   useEffect(() => {
     if (!toast) return;
@@ -127,6 +134,14 @@ export default function App() {
     setToast(message);
   };
 
+  const installApp = async () => {
+    setMobileMoreOpen(false);
+    const result = await requestInstall();
+    if (result === 'accepted') setToast('Приложение установлено на устройство');
+    if (result === 'installed') setToast('Приложение уже установлено');
+    if (result === 'help') setInstallHelpOpen(true);
+  };
+
   const titles: Record<AppView, { title: string; subtitle: string }> = {
     overview: { title: `${getGreeting()}!`, subtitle: 'Заботьтесь о ночи — и день скажет вам спасибо.' },
     calendar: { title: 'Календарь сна', subtitle: 'Все ваши ночи на одном экране.' },
@@ -193,6 +208,8 @@ export default function App() {
               onImport={(imported) => replaceEntries(imported, 'Дневник восстановлен из копии')}
               onResetDemo={() => replaceEntries(createDemoEntries(), 'Демо-данные восстановлены')}
               onClearData={() => replaceEntries({}, 'Все записи удалены')}
+              onInstall={() => void installApp()}
+              isInstalled={isInstalled}
             />
           )}
         </div>
@@ -226,6 +243,9 @@ export default function App() {
             <button className="mobile-more-item" type="button" onClick={() => changeView('settings')}>
               <span className="mobile-more-icon"><Settings2 size={24} /></span><span><strong>Настройки</strong><small>Цель, тема и резервные копии</small></span><ChevronRight size={21} />
             </button>
+            <button className="mobile-more-item install-more-item" type="button" onClick={() => void installApp()}>
+              <span className="mobile-more-icon"><Download size={24} /></span><span><strong>{isInstalled ? 'Приложение установлено' : 'Установить приложение'}</strong><small>Быстрый доступ и работа офлайн</small></span><ChevronRight size={21} />
+            </button>
           </section>
         </div>
       )}
@@ -242,6 +262,7 @@ export default function App() {
           onDelete={deleteEntry}
         />
       )}
+      {installHelpOpen && <InstallHelpModal isIos={isIos} onClose={() => setInstallHelpOpen(false)} />}
       {toast && <div className="toast" role="status"><CheckCircle2 size={19} />{toast}</div>}
     </div>
   );

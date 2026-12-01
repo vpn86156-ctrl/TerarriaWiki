@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { AlertTriangle, BedDouble, Check, CheckCircle2, Database, Download, FileJson, Monitor, Moon, RotateCcw, ShieldCheck, Sun, Sunrise, Target, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, BedDouble, Check, CheckCircle2, Database, Download, FileJson, Monitor, Moon, RotateCcw, ShieldCheck, Smartphone, Sun, Sunrise, Target, Trash2, Upload } from 'lucide-react';
 import type { SleepEntries, SleepEntry, SleepSettings, ThemePreference } from '../types';
 import { formatDurationLong } from '../utils/date';
 
@@ -13,6 +13,8 @@ interface SettingsViewProps {
   onImport: (entries: SleepEntries) => void;
   onResetDemo: () => void;
   onClearData: () => void;
+  onInstall: () => void;
+  isInstalled: boolean;
 }
 
 const themeOptions: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
@@ -45,6 +47,8 @@ export function SettingsView({
   onImport,
   onResetDemo,
   onClearData,
+  onInstall,
+  isInstalled,
 }: SettingsViewProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [confirmAction, setConfirmAction] = useState<'clear' | 'reset' | null>(null);
@@ -154,6 +158,13 @@ export function SettingsView({
               <div><button type="button" className="secondary-button" onClick={() => setConfirmAction(null)}>Отмена</button><button type="button" className="primary-button" onClick={() => { if (confirmAction === 'clear') onClearData(); else onResetDemo(); setConfirmAction(null); }}>Подтвердить</button></div>
             </div>
           )}
+        </section>
+
+        <section className="card settings-card settings-install">
+          <div className="settings-card-heading"><span className="settings-heading-icon install"><Smartphone size={22} /></span><div><h2>Приложение на вашем устройстве</h2><p>Быстрый запуск с главного экрана и доступ к дневнику даже без интернета</p></div></div>
+          <button className="primary-button install-settings-button" type="button" onClick={onInstall} disabled={isInstalled}>
+            {isInstalled ? <><Check size={19} /> Приложение установлено</> : <><Download size={19} /> Установить приложение</>}
+          </button>
         </section>
       </div>
     </div>

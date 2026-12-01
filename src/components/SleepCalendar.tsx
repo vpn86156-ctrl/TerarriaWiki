@@ -1,7 +1,8 @@
+import type { CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { SleepEntries } from '../types';
+import { SLEEP_COLOR_SCALE, getSleepColor } from '../utils/sleepColor';
 import {
-  categoryLabels,
   formatDuration,
   formatFullDate,
   formatMonth,
@@ -85,9 +86,11 @@ export function SleepCalendar({
           const isOutside = !isSameMonth(date, month);
           const isFuture = key > todayKey;
           const category = entry ? getSleepCategory(entry.minutes) : 'empty';
+          const color = entry ? getSleepColor(entry.minutes) : null;
           const classNames = [
             'day-cell',
             `sleep-${category}`,
+            entry ? 'has-sleep' : '',
             isOutside ? 'outside-month' : '',
             key === todayKey ? 'is-today' : '',
             key === selectedDate ? 'is-selected' : '',
@@ -98,6 +101,11 @@ export function SleepCalendar({
               key={key}
               type="button"
               className={classNames}
+              style={color ? {
+                '--sleep-background': color.background,
+                '--sleep-border': color.border,
+                '--sleep-text': color.text,
+              } as CSSProperties : undefined}
               onClick={() => selectDay(date)}
               disabled={isFuture}
               aria-pressed={key === selectedDate}
@@ -118,13 +126,10 @@ export function SleepCalendar({
       </div>
 
       <div className="calendar-footer">
-        <div className="sleep-legend" aria-label="Обозначения длительности сна">
-          {(Object.keys(categoryLabels) as Array<keyof typeof categoryLabels>).map((category) => (
-            <span key={category} className="legend-item">
-              <span className={`legend-dot legend-${category}`} />
-              {categoryLabels[category]}
-            </span>
-          ))}
+        <div className="sleep-spectrum" aria-label="Непрерывная цветовая шкала: чем меньше сна, тем темнее цвет">
+          <div className="spectrum-heading"><span>Меньше сна</span><span>Больше сна</span></div>
+          <div className="spectrum-bar" style={{ background: SLEEP_COLOR_SCALE }} />
+          <div className="spectrum-labels"><span>0 ч</span><span>6 ч</span><span>7 ч</span><span>8 ч</span><span>9 ч</span><span>10+ ч</span></div>
         </div>
         <span className="calendar-hint">Выберите день, чтобы увидеть детали</span>
       </div>

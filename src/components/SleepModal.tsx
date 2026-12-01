@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { BedDouble, Frown, Meh, Minus, MoonStar, Plus, Smile, Sparkles, Sunrise, Trash2, X } from 'lucide-react';
 import type { SleepEntry, SleepQuality } from '../types';
+import { getSleepColor, getSleepRating } from '../utils/sleepColor';
 import {
-  categoryLabels,
   formatDurationLong,
   formatFullDate,
   fromDateKey,
@@ -44,6 +44,7 @@ export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClo
   const [note, setNote] = useState(entry?.note ?? '');
   const today = toDateKey(new Date());
   const isFuture = selectedDate > today;
+  const sleepColor = getSleepColor(minutes);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -101,13 +102,20 @@ export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClo
             />
             {isFuture && <p className="field-error">Записать сон для будущей ночи пока нельзя.</p>}
 
-            <div className={`duration-picker duration-${getSleepCategory(minutes)}`}>
+            <div
+              className={`duration-picker duration-colored duration-${getSleepCategory(minutes)}`}
+              style={{
+                '--duration-color': sleepColor.background,
+                '--duration-border': sleepColor.border,
+                '--duration-text': sleepColor.text,
+              } as CSSProperties}
+            >
               <span className="field-label">Сколько вы спали?</span>
               <div className="duration-stepper">
                 <button type="button" className="duration-button" onClick={() => adjustDuration(-15)} aria-label="Уменьшить на 15 минут"><Minus size={20} /></button>
                 <div className="duration-display">
                   <strong>{formatDurationLong(minutes)}</strong>
-                  <span>{categoryLabels[getSleepCategory(minutes)]}</span>
+                  <span>{getSleepRating(minutes)}</span>
                 </div>
                 <button type="button" className="duration-button" onClick={() => adjustDuration(15)} aria-label="Увеличить на 15 минут"><Plus size={20} /></button>
               </div>

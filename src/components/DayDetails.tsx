@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { BedDouble, MoonStar, Pencil, Plus, Sunrise } from 'lucide-react';
 import type { SleepEntry } from '../types';
+import { getSleepColor } from '../utils/sleepColor';
 import {
   formatDuration,
   formatFullDate,
@@ -18,6 +19,7 @@ interface DayDetailsProps {
 export function DayDetails({ date, entry, goal, onAdd }: DayDetailsProps) {
   const percentage = entry ? Math.round((entry.minutes / goal) * 100) : 0;
   const ringProgress = Math.min(100, percentage);
+  const sleepColor = entry ? getSleepColor(entry.minutes) : null;
 
   return (
     <section className="card day-details" aria-label="Детали выбранной ночи">
@@ -34,7 +36,10 @@ export function DayDetails({ date, entry, goal, onAdd }: DayDetailsProps) {
           <div className="sleep-score-wrap">
             <div
               className="sleep-score-ring"
-              style={{ '--score-progress': `${ringProgress * 3.6}deg` } as CSSProperties}
+              style={{
+                '--score-progress': `${ringProgress * 3.6}deg`,
+                '--sleep-accent': sleepColor?.background ?? '#7d6bd5',
+              } as CSSProperties}
             >
               <div className="sleep-score-inner">
                 <MoonStar size={19} />
