@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { BedDouble, Frown, Meh, Minus, MoonStar, Plus, Smile, Sparkles, Sunrise, Trash2, X } from 'lucide-react';
 import type { SleepEntry, SleepQuality } from '../types';
-import { getSleepColor, getSleepRating } from '../utils/sleepColor';
+import { getSleepColor, getSleepRating, MAX_SLEEP_MINUTES } from '../utils/sleepColor';
 import {
   formatDurationLong,
   formatFullDate,
@@ -67,7 +67,7 @@ export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClo
   }, [onClose]);
 
   const updateDuration = (value: number) => {
-    const next = Math.max(0, Math.min(900, value));
+    const next = Math.max(0, Math.min(MAX_SLEEP_MINUTES, value));
     setMinutes(next);
     if (bedTime) setWakeTime(wakeTimeFrom(bedTime, next));
   };
@@ -131,14 +131,14 @@ export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClo
                 className="duration-range"
                 type="range"
                 min="0"
-                max="900"
+                max={MAX_SLEEP_MINUTES}
                 step="5"
                 value={minutes}
                 onChange={(event) => updateDuration(Number(event.target.value))}
-                style={{ '--range-progress': `${(minutes / 900) * 100}%` } as CSSProperties}
+                style={{ '--range-progress': `${(minutes / MAX_SLEEP_MINUTES) * 100}%` } as CSSProperties}
                 aria-label="Длительность сна в минутах"
               />
-              <div className="range-labels"><span>0 ч</span><span>6 ч</span><span>9 ч</span><span>15 ч</span></div>
+              <div className="range-labels"><span>0 ч</span><span>6 ч</span><span>12 ч</span><span>18 ч</span><span>24 ч</span></div>
             </div>
 
             <div className="time-fields">

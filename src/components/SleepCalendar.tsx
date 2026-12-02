@@ -132,10 +132,10 @@ export function SleepCalendar({
       </div>
 
       <div className="calendar-footer">
-        <div className="sleep-spectrum" aria-label="Непрерывная цветовая шкала: чем меньше сна, тем темнее цвет">
+        <div className="sleep-spectrum" aria-label="Непрерывная цветовая шкала длительности сна от 0 до 24 часов">
           <div className="spectrum-heading"><span>Меньше сна</span><span>Больше сна</span></div>
           <div className="spectrum-bar" style={{ background: SLEEP_COLOR_SCALE }} />
-          <div className="spectrum-labels"><span>0 ч</span><span>6 ч</span><span>7 ч</span><span>8 ч</span><span>9 ч</span><span>10+ ч</span></div>
+          <div className="spectrum-labels"><span>0 ч</span><span>6 ч</span><span>12 ч</span><span>18 ч</span><span>24 ч</span></div>
         </div>
         <span className="calendar-hint">Нажмите на день, чтобы добавить или изменить сон</span>
       </div>

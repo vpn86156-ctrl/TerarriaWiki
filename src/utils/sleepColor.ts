@@ -1,3 +1,5 @@
+export const MAX_SLEEP_MINUTES = 1440;
+
 interface ColorStop {
   minutes: number;
   hue: number;
@@ -15,6 +17,10 @@ const stops: ColorStop[] = [
   { minutes: 540, hue: 210, saturation: 78, lightness: 43 },
   { minutes: 600, hue: 255, saturation: 72, lightness: 48 },
   { minutes: 720, hue: 275, saturation: 72, lightness: 50 },
+  { minutes: 840, hue: 290, saturation: 74, lightness: 50 },
+  { minutes: 1020, hue: 315, saturation: 74, lightness: 51 },
+  { minutes: 1230, hue: 335, saturation: 77, lightness: 52 },
+  { minutes: 1440, hue: 350, saturation: 78, lightness: 52 },
 ];
 
 function hslToRgb(hue: number, saturation: number, lightness: number): [number, number, number] {
@@ -48,7 +54,7 @@ function contrastText(hue: number, saturation: number, lightness: number): strin
 }
 
 export function getSleepColor(minutes: number) {
-  const value = Math.max(0, Math.min(720, minutes));
+  const value = Math.max(0, Math.min(MAX_SLEEP_MINUTES, minutes));
   const nextIndex = stops.findIndex((stop) => stop.minutes >= value);
   if (nextIndex <= 0) {
     const stop = nextIndex === -1 ? stops[stops.length - 1] : stops[0];
@@ -84,6 +90,6 @@ export function getSleepRating(minutes: number): string {
   return 'Продолжительный сон';
 }
 
-export const SLEEP_COLOR_SCALE = `linear-gradient(90deg, ${[0, 240, 300, 360, 420, 480, 540, 600, 720]
-  .map((minutes) => getSleepColor(minutes).background)
+export const SLEEP_COLOR_SCALE = `linear-gradient(90deg, ${stops
+  .map((stop) => `${getSleepColor(stop.minutes).background} ${((stop.minutes / MAX_SLEEP_MINUTES) * 100).toFixed(2)}%`)
   .join(', ')})`;

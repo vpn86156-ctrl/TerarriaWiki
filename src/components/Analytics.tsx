@@ -13,7 +13,7 @@ import {
   qualityLabels,
   toDateKey,
 } from '../utils/date';
-import { getSleepColor } from '../utils/sleepColor';
+import { getSleepColor, MAX_SLEEP_MINUTES } from '../utils/sleepColor';
 
 interface AnalyticsProps {
   entries: SleepEntries;
@@ -24,6 +24,15 @@ interface AnalyticsProps {
 type Range = 7 | 30 | 90;
 const ranges: Range[] = [7, 30, 90];
 const categories: SleepCategory[] = ['low', 'seven', 'eight', 'nine'];
+const CHART_TOP = 24;
+const CHART_HEIGHT = 178;
+const CHART_BOTTOM = CHART_TOP + CHART_HEIGHT;
+const chartTicks = [0, 240, 480, 720, 960, 1200, MAX_SLEEP_MINUTES];
+
+function chartY(minutes: number): number {
+  const value = Math.max(0, Math.min(MAX_SLEEP_MINUTES, minutes));
+  return CHART_TOP + ((MAX_SLEEP_MINUTES - value) / MAX_SLEEP_MINUTES) * CHART_HEIGHT;
+}
 
 function averageTime(entries: SleepEntry[], field: 'bedTime' | 'wakeTime'): string {
   if (!entries.length) return '—';
@@ -59,14 +68,14 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
   const chartPoints = recorded.map((item) => {
     const index = data.findIndex((point) => point.key === item.key);
     const x = 32 + (index / Math.max(1, range - 1)) * 836;
-    const y = 24 + ((600 - Math.max(300, Math.min(600, item.entry!.minutes))) / 300) * 178;
+    const y = chartY(item.entry!.minutes);
     return { ...item, x, y };
   });
   const linePath = chartPoints.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
   const areaPath = chartPoints.length > 1
-    ? `${linePath} L ${chartPoints[chartPoints.length - 1].x} 210 L ${chartPoints[0].x} 210 Z`
+    ? `${linePath} L ${chartPoints[chartPoints.length - 1].x} ${CHART_BOTTOM} L ${chartPoints[0].x} ${CHART_BOTTOM} Z`
     : '';
-  const goalY = 24 + ((600 - Math.max(300, Math.min(600, goal))) / 300) * 178;
+  const goalY = chartY(goal);
   const tickIndexes = Array.from(new Set(Array.from({ length: 6 }, (_, index) => Math.round((index * (range - 1)) / 5))));
 
   const weekend = recorded.filter((item) => item.date.getDay() === 0 || item.date.getDay() === 6);
@@ -116,15 +125,15 @@ export function Analytics({ entries, goal, onAdd }: AnalyticsProps) {
         </div>
         {chartPoints.length ? (
           <div className="line-chart-wrap">
-            <svg className="line-chart" viewBox="0 0 900 268" role="img" aria-label={`График длительности сна за ${range} дней`}>
+            <svg className="line-chart" viewBox="0 0 900 268" role="img" aria-label={`График длительности сна за ${range} дней, шкала от 0 до 24 часов`}>
               <defs>
                 <linearGradient id="sleepArea" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#8172df" stopOpacity="0.24" />
                   <stop offset="100%" stopColor="#8172df" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              {[360, 480, 600].map((value) => {
-                const y = 24 + ((600 - value) / 300) * 178;
+              {chartTicks.map((value) => {
+                const y = chartY(value);
                 return <g key={value}><line x1="32" x2="868" y1={y} y2={y} className="chart-grid-line" /><text x="876" y={y + 4} className="chart-axis-value">{value / 60}ч</text></g>;
               })}
               <line x1="32" x2="868" y1={goalY} y2={goalY} className="chart-goal-line" />
