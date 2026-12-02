@@ -29,10 +29,18 @@ const qualities: Array<{ value: SleepQuality; icon: typeof Smile }> = [
   { value: 'great', icon: Sparkles },
 ];
 
+function timeInMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
 function wakeTimeFrom(bedTime: string, duration: number): string {
-  const [hours, minutes] = bedTime.split(':').map(Number);
-  const total = (hours * 60 + minutes + duration) % 1440;
+  const total = (timeInMinutes(bedTime) + duration) % 1440;
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+function durationBetween(bedTime: string, wakeTime: string): number {
+  return (timeInMinutes(wakeTime) - timeInMinutes(bedTime) + 1440) % 1440;
 }
 
 export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClose, onSave, onDelete }: SleepModalProps) {
@@ -141,15 +149,26 @@ export function SleepModal({ date, entry, defaultBedTime, defaultWakeTime, onClo
                   type="time"
                   value={bedTime}
                   onChange={(event) => {
-                    setBedTime(event.target.value);
-                    if (event.target.value) setWakeTime(wakeTimeFrom(event.target.value, minutes));
+                    const nextBedTime = event.target.value;
+                    setBedTime(nextBedTime);
+                    if (nextBedTime && wakeTime) setMinutes(durationBetween(nextBedTime, wakeTime));
                   }}
                   required
                 />
               </label>
               <label className="time-field">
                 <span className="field-label"><Sunrise size={16} /> Подъём</span>
-                <input className="text-input" type="time" value={wakeTime} onChange={(event) => setWakeTime(event.target.value)} required />
+                <input
+                  className="text-input"
+                  type="time"
+                  value={wakeTime}
+                  onChange={(event) => {
+                    const nextWakeTime = event.target.value;
+                    setWakeTime(nextWakeTime);
+                    if (bedTime && nextWakeTime) setMinutes(durationBetween(bedTime, nextWakeTime));
+                  }}
+                  required
+                />
               </label>
             </div>
 
