@@ -20,7 +20,7 @@ interface SleepCalendarProps {
   selectedDate: string;
   onMonthChange: (month: Date) => void;
   onSelectDate: (date: string) => void;
-  onOpenDate: (date: string) => void;
+  onOpenDate?: (date: string) => void;
 }
 
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -48,7 +48,7 @@ export function SleepCalendar({
     if (!isSameMonth(date, month)) {
       onMonthChange(new Date(date.getFullYear(), date.getMonth(), 1, 12));
     }
-    onOpenDate(key);
+    onOpenDate?.(key);
   };
 
   return (
@@ -114,7 +114,7 @@ export function SleepCalendar({
               onClick={() => selectDay(date)}
               disabled={isFuture}
               aria-pressed={key === selectedDate}
-              aria-label={`${formatFullDate(date)}${entry ? `, сон ${formatDuration(entry.minutes, true)}, самочувствие ${qualityLabels[entry.quality]}. Нажмите, чтобы изменить` : ', нет записи. Нажмите, чтобы добавить сон'}`}
+              aria-label={`${formatFullDate(date)}${entry ? `, сон ${formatDuration(entry.minutes, true)}, самочувствие ${qualityLabels[entry.quality]}` : ', нет записи'}. ${onOpenDate ? entry ? 'Нажмите, чтобы изменить' : 'Нажмите, чтобы добавить сон' : 'Нажмите, чтобы посмотреть подробности'}`}
             >
               <span className="day-number">
                 {date.getDate()}
@@ -124,7 +124,7 @@ export function SleepCalendar({
               {entry ? (
                 <span className="sleep-value">{formatDuration(entry.minutes)}</span>
               ) : !isFuture ? (
-                <span className="day-add"><Plus size={13} /><span>Добавить</span></span>
+                <span className="day-add">{onOpenDate && <Plus size={13} />}<span>{onOpenDate ? 'Добавить' : 'Детали'}</span></span>
               ) : null}
             </button>
           );
@@ -137,7 +137,7 @@ export function SleepCalendar({
           <div className="spectrum-bar" style={{ background: SLEEP_COLOR_SCALE }} />
           <div className="spectrum-labels"><span>0 ч</span><span>6 ч</span><span>12 ч</span><span>18 ч</span><span>24 ч</span></div>
         </div>
-        <span className="calendar-hint">Нажмите на день, чтобы добавить или изменить сон</span>
+        <span className="calendar-hint">{onOpenDate ? 'Нажмите на день, чтобы добавить или изменить сон' : 'Выберите день — подробный разбор появится ниже'}</span>
       </div>
     </section>
   );

@@ -9,6 +9,7 @@ import './color-scale.css';
 import './pwa.css';
 import './quality-controls.css';
 import './glass.css';
+import './day-insights.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

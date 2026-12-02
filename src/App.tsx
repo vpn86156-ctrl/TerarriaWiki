@@ -3,6 +3,7 @@ import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, Download, LayoutDa
 import { Achievements } from './components/Achievements';
 import { Analytics } from './components/Analytics';
 import { DayDetails } from './components/DayDetails';
+import { DayInsights } from './components/DayInsights';
 import { InstallHelpModal } from './components/InstallHelpModal';
 import { SettingsView } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
@@ -185,12 +186,13 @@ export default function App() {
                 <BarChart3 size={20} /><span>Посмотреть статистику</span><ChevronRight size={19} />
               </button>
               <div className="overview-grid">
-                <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} onOpenDate={openCalendarDate} />
+                <SleepCalendar entries={entries} month={month} selectedDate={selectedDate} onMonthChange={setMonth} onSelectDate={setSelectedDate} />
                 <div className="overview-side">
                   <DayDetails date={selectedDate} entry={entries[selectedDate]} goal={goal} onAdd={() => openSleepModal(selectedDate)} />
                   <WeeklyChart entries={entries} goal={goal} onOpenAnalytics={() => changeView('analytics')} />
                 </div>
               </div>
+              <DayInsights date={selectedDate} entries={entries} goal={goal} onEdit={() => openSleepModal(selectedDate)} />
             </>
           )}
 
